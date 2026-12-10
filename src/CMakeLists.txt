@@ -4,6 +4,8 @@ add_executable(
     vtsh.c
         parser.c
         executor.c
+        process.c
+        printer.c
 )
 
 set_target_properties(vtsh PROPERTIES

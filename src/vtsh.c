@@ -5,6 +5,7 @@
 
 #include "executor.h"
 #include "parser.h"
+#include "process.h"
 
 const char* vtsh_prompt(void) {
   return "vtsh> ";
@@ -12,10 +13,8 @@ const char* vtsh_prompt(void) {
 void vtsh_loop(void) {
   char** tokens = NULL;
   for (;;) {
-    setvbuf(stdin, NULL, _IONBF, 0);
-
+    vtsh_wait_job();
     printf("%s", vtsh_prompt());
-
 
     char* line = vtsh_read_line();
     if (line == NULL) {
@@ -28,7 +27,7 @@ void vtsh_loop(void) {
     if (cmd == NULL) {
       continue;
     }
-
+    vtsh_wait_job();
     vtsh_execute_command(cmd);
   }
 }

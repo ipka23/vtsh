@@ -3,9 +3,10 @@
 #define MAX_INSTRUCTIONS_COUNT 10
 #define MAX_INSTRUCTIONS_COUNT 10
 #define MAX_ARGUMENTS_COUNT 10
-enum control_operation { AND, OR, SEQ, CONTROL_OPERATIONS_COUNT };
+enum control_operation { AND, OR, SEQ, BG, PIPE, CONTROL_OPERATORS_COUNT };
 
-extern const char* control_operators_notation[CONTROL_OPERATIONS_COUNT];
+extern const char* const CONTROL_OPERATORS_NOTATION[CONTROL_OPERATORS_COUNT];
+
 struct instruction {
   // args[0] = instruction
   // args[i>0] = arg

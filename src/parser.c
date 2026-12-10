@@ -5,10 +5,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-const char* control_operators_notation[CONTROL_OPERATIONS_COUNT] = {
+#include "printer.h"
+
+const char* const CONTROL_OPERATORS_NOTATION[CONTROL_OPERATORS_COUNT] = {
     [AND] = "&&",
     [OR] = "||",
     [SEQ] = ";",
+    [BG] = "&",
+    [PIPE] = "|",
 };
 
 #define SPECIAL_SYMBOLS " \t\n\r\v\f\a"
@@ -44,12 +48,12 @@ char** vtsh_tokenize_line(char str[], size_t* tokens_size) {
   if (tokens == NULL) {
     return NULL;
   }
-  char* current_char = strtok(str, SPECIAL_SYMBOLS);
-  if (current_char == NULL) {
+  char* curr_token = strtok(str, SPECIAL_SYMBOLS);
+  if (curr_token == NULL) {
     tokens[0] = NULL;
     return tokens;
   }
-  while (current_char != NULL) {
+  while (curr_token != NULL) {
     size++;
     char** tmp = realloc(tokens, size * sizeof(char*));
     if (tmp == NULL) {
@@ -57,17 +61,15 @@ char** vtsh_tokenize_line(char str[], size_t* tokens_size) {
       return NULL;
     }
     tokens = tmp;
-    tokens[size - 1] = current_char;
-    current_char = strtok(NULL, SPECIAL_SYMBOLS);
+    tokens[size - 1] = curr_token;
+    curr_token = strtok(NULL, SPECIAL_SYMBOLS);
   }
   tokens = realloc(tokens, (size + 1) * sizeof(char*));
   tokens[size] = NULL;
   *tokens_size = size;
   return tokens;
 }
-void vtsh_alloc_error_print() {
-  fprintf(stderr, "vtsh: allocation error\n");
-}
+
 static char* ctrl_operator;
 
 struct instruction* vtsh_build_instruction(
@@ -111,9 +113,11 @@ struct instruction* vtsh_build_instruction(
     args_size++;
 
     char* token = tokens[i];
-    if (strcmp(token, control_operators_notation[AND]) == 0 ||
-        strcmp(token, control_operators_notation[OR]) == 0 ||
-        strcmp(token, control_operators_notation[SEQ]) == 0) {
+    if (strcmp(token, CONTROL_OPERATORS_NOTATION[AND]) == 0 ||
+        strcmp(token, CONTROL_OPERATORS_NOTATION[OR]) == 0 ||
+        strcmp(token, CONTROL_OPERATORS_NOTATION[SEQ]) == 0 ||
+        strcmp(token, CONTROL_OPERATORS_NOTATION[BG]) == 0 ||
+        strcmp(token, CONTROL_OPERATORS_NOTATION[PIPE]) == 0) {
       ctrl_operator = token;
       instr->args[instr->args_count] = NULL;
       return instr;
