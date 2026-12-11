@@ -16,37 +16,6 @@
 size_t g_jobs_count = 0;
 struct job* g_jobs_array = NULL;
 
-bool vtsh_create_process(char** args) {
-  pid_t pid, wpid;
-  pid = fork();
-  int child_status;
-  if (pid == 0) {
-    execvp(args[0], args);
-    if (errno == ENOENT) {
-      fprintf(stderr, "vtsh: command not found: %s\n", args[0]);
-      exit(FILE_NOT_FOUND);
-    }
-    if (errno == EACCES) {
-      fprintf(stderr, "vtsh: permission denied: %s\n", args[0]);
-      exit(FILE_IS_NOT_EXECUTABLE);
-    }
-    perror("vtsh");
-    exit(EXIT_FAILURE);
-  }
-  if (pid == -1) {
-    perror("vtsh");
-    return EXIT_FAILURE;
-  }
-  do {
-    wpid = waitpid(pid, &child_status, 0);
-  } while (wpid == -1 && errno == EINTR);
-
-  if (WIFEXITED(child_status) && WEXITSTATUS(child_status) == 0) {
-    return EXIT_SUCCESS;
-  }
-  return EXIT_FAILURE;
-}
-
 void vtsh_execute_child(char** args) {
   bool is_builtin = false;
   int status = vtsh_execute_builtin(args, &is_builtin);
@@ -64,6 +33,26 @@ void vtsh_execute_child(char** args) {
   }
   perror("vtsh");
   exit(EXIT_FAILURE);
+}
+bool vtsh_create_process(char** args) {
+  pid_t pid, wpid;
+  pid = fork();
+  int child_status;
+  if (pid == 0) {
+    vtsh_execute_child(args);
+  }
+  if (pid == -1) {
+    perror("vtsh");
+    return EXIT_FAILURE;
+  }
+  do {
+    wpid = waitpid(pid, &child_status, 0);
+  } while (wpid == -1 && errno == EINTR);
+
+  if (WIFEXITED(child_status) && WEXITSTATUS(child_status) == 0) {
+    return EXIT_SUCCESS;
+  }
+  return EXIT_FAILURE;
 }
 
 bool vtsh_create_pipe_process(char*** commands, size_t n) {

@@ -95,7 +95,11 @@ int vtsh_kill(char** args) {
   }
   return EXIT_SUCCESS;
 }
-
+// -f fsize, (Kb)
+// -n nofile,
+// -s stack,(Kb)
+// -u nproc,
+// -v as (Kb)
 int vtsh_ulimit(char** args) {
   if (args[1] == NULL ||
       (strcmp(args[1], "-u") != 0 && strcmp(args[1], "-n") != 0 &&
@@ -221,6 +225,15 @@ bool vtsh_run_pipeline(
     struct command* cmd, size_t first_pipeline_ind, size_t last_pipeline_ind
 ) {
   if (first_pipeline_ind == last_pipeline_ind) {
+    bool is_bg = last_pipeline_ind < cmd->control_operators_count &&
+                 cmd->control_operators[last_pipeline_ind] != NULL &&
+                 strcmp(
+                     cmd->control_operators[last_pipeline_ind],
+                     CONTROL_OPERATORS_NOTATION[BG]
+                 ) == 0;
+    if (is_bg) {
+      return vtsh_execute_instruction_bg(cmd->instructions[first_pipeline_ind]);
+    }
     return vtsh_execute_instruction(
         cmd->instructions[first_pipeline_ind]->args
     );

@@ -22,3 +22,4 @@ bool vtsh_create_pipe_process(char*** commands, size_t n);
 bool vtsh_create_background_process(struct instruction* instruction);
 void vtsh_wait_job(void);
 void vtsh_reload_jobs(void);
+void vtsh_execute_child(char** args);
